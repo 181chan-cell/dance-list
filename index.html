@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>踊ってみた おすすめセレクション ♪</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: 丸文字フォント (Zen Maru Gothic & M PLUS Rounded 1c) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            rounded: ['"Zen Maru Gothic"', '"M PLUS Rounded 1c"', 'sans-serif'],
+          },
+          colors: {
+            plum: {
+              900: '#4A2C3A',
+              700: '#7A5264',
+              500: '#9D7688',
+              300: '#C9A8B8',
+            },
+            sakura: {
+              50: '#FFF5F8',
+              100: '#FFEBF2',
+              200: '#FBCFE8',
+              300: '#F9A8D4',
+              400: '#F472B6',
+              500: '#FF6B9E',
+              600: '#E84D84',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ページ全体に丸文字フォントとベビーピンク背景・ドット装飾を適用 */
+    body {
+      font-family: 'Zen Maru Gothic', 'M PLUS Rounded 1c', sans-serif;
+      color: #4A2C3A;
+      background-color: #FFF5F8;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 182, 210, 0.28) 0%, transparent 40%),
+        radial-gradient(circle at 85% 18%, rgba(251, 207, 232, 0.35) 0%, transparent 45%),
+        radial-gradient(#F9C6DC 1.2px, transparent 1.2px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      background-attachment: fixed;
+    }
+
+    /* カードの優しいピンクシャドウとホバー演出 */
+    .song-card {
+      background: #FFFFFF;
+      border: 1.5px solid #FBCFE8;
+      border-radius: 24px;
+      box-shadow: 0 8px 24px -6px rgba(244, 114, 182, 0.14), 0 2px 8px -2px rgba(74, 44, 58, 0.03);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .song-card:hover {
+      transform: translateY(-3px);
+      border-color: #F472B6;
+      box-shadow: 0 14px 30px -6px rgba(244, 114, 182, 0.24), 0 4px 12px -2px rgba(74, 44, 58, 0.05);
+    }
+
+    /* カード出現アニメーション */
+    @keyframes popFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-card {
+      animation: popFadeIn 0.28s ease-out forwards;
+    }
+
+    /* ハートを押したときの弾むアニメーション */
+    @keyframes heartBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.32); }
+      70% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .heart-pop {
+      animation: heartBounce 0.35s ease;
+    }
+
+    /* 横スクロールバー非表示ユーティリティ */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sakura-200 selection:text-plum-900">
+
+  <!-- 上部スティッキーヘッダー（共有・編集アクション） -->
+  <header class="sticky top-0 z-30 bg-[#FFF5F8]/85 backdrop-blur-md border-b border-[#FBCFE8]/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <!-- 左側：曲数バッジ＆ミニタイトル -->
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="headerCountBadge" class="inline-flex items-center justify-center px-2.5 h-7 rounded-full bg-gradient-to-r from-[#FF6B9E] to-[#F472B6] text-white text-xs font-bold shadow-sm shrink-0">
+          ♪ 13曲
+        </span>
+        <span class="text-xs sm:text-sm font-bold text-plum-700 truncate">
+          Dance Music Selection
+        </span>
+      </div>
+
+      <!-- 右側：テキストコピー・共有URL・編集ボタン -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="copyTextBtn" type="button"
+          class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold text-plum-700 bg-white border border-[#FBCFE8] hover:bg-[#FFEBF2] hover:border-[#F472B6] transition-all shadow-xs"
+          title="表示中のリストをテキストでコピー">
+          <svg class="w-3.5 h-3.5 text-[#FF6B9E] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+          <span class="hidden md:inline">リストをテキストでコピー</span>
+          <span class="md:hidden">コピー</span>
+        </button>
+
+        <button id="shareUrlBtn" type="button"
+          class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold text-plum-700 bg-white border border-[#FBCFE8] hover:bg-[#FFEBF2] hover:border-[#F472B6] transition-all shadow-xs"
+          title="お気に入りや編集内容を含めた共有用URLをコピー">
+          <svg class="w-3.5 h-3.5 text-[#FF6B9E] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+          </svg>
+          <span class="hidden sm:inline">共有用URL</span>
+          <span class="sm:hidden">URL</span>
+        </button>
+
+        <button id="toggleEditModeBtn" type="button"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-plum-700 bg-white border border-[#FBCFE8] hover:bg-[#FFEBF2] hover:border-[#F472B6] transition-all shadow-xs">
+          <span id="editBtnIcon" class="text-[#FF6B9E] font-extrabold">＋</span>
+          <span id="editBtnLabel">曲を編集・追加</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ領域 -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 pt-7 pb-16">
+
+    <!-- ヒーローヘッダー（丸文字・ストロベリーミルク調） -->
+    <section class="text-center sm:text-left mb-6 sm:mb-8 bg-gradient-to-br from-white/90 via-[#FFF9FB]/90 to-[#FFEBF2]/90 border border-[#FBCFE8] rounded-[28px] p-5 sm:p-7 shadow-[0_8px_24px_-8px_rgba(244,114,182,0.16)] relative overflow-hidden">
+      <!-- 背景のさりげない音符＆キラキラ装飾 -->
+      <div class="pointer-events-none select-none absolute -right-3 -top-3 text-6xl text-[#FBCFE8]/45 rotate-12">♪</div>
+      <div class="pointer-events-none select-none absolute right-14 bottom-2 text-3xl text-[#F9A8D4]/35 -rotate-12">✦</div>
+
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEBF2] border border-[#FBCFE8] text-[#D6457A] text-xs font-bold mb-2.5">
+            <span>🍓</span>
+            <span>Curated Songbook</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-plum-900 tracking-tight leading-snug">
+            踊ってみた おすすめセレクション ♪
+          </h1>
+          <p class="mt-1.5 text-xs sm:text-sm font-medium text-plum-700 leading-relaxed">
+            王道かわいい系からテクノポップ・ダンス名作まで
+          </p>
+        </div>
+
+        <!-- お気に入りカウンターミニ表示 -->
+        <button id="quickFavJumpBtn" type="button"
+          class="self-center sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#FBCFE8] hover:border-[#FF6B9E] text-xs font-bold text-plum-700 shadow-xs transition-all">
+          <span class="text-[#FF6B9E] text-sm">♥</span>
+          <span>気になるチェック：</span>
+          <span id="heroFavCount" class="px-2 py-0.5 rounded-full bg-[#FFEBF2] text-[#D6457A] font-extrabold">0</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 編集モード時の操作バー（デフォルトは非表示にして普段の閲覧をスッキリ保つ） -->
+    <section id="editToolbar" class="hidden mb-6 p-4 sm:p-5 rounded-[24px] bg-white/95 border-2 border-[#F472B6] shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-card">
+      <div class="text-xs sm:text-sm text-plum-900 leading-relaxed">
+        <span class="inline-block px-2 py-0.5 rounded-full bg-[#FFEBF2] text-[#D6457A] font-bold mr-1.5">編集モード中</span>
+        各カードの「編集・削除」や、新しい曲の追加ができます（ブラウザに自動保存されます）。
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="resetDefaultBtn" type="button"
+          class="px-3.5 py-2 rounded-full text-xs font-bold text-plum-700 bg-[#FFF5F8] border border-[#FBCFE8] hover:bg-[#FFEBF2] transition-colors">
+          初期の13曲に戻す
+        </button>
+        <button id="addNewSongBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#FF6B9E] to-[#F472B6] hover:opacity-95 shadow-sm transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+          新しい曲を追加する
+        </button>
+      </div>
+    </section>
+
+    <!-- フリーワード検索バー ＆ タグ絞り込みエリア -->
+    <section class="mb-6 space-y-4" aria-label="検索とタグ絞り込み">
+      <!-- 検索入力ボックス -->
+      <div class="relative">
+        <div class="pointer-events-none absolute inset-y-0 left-0 pl-4 flex items-center text-[#F472B6]">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+        <input id="searchInput" type="search"
+          placeholder="曲名・アーティスト・メモから検索（例：八王子P、テクノ、ユニット…）"
+          class="w-full pl-11 pr-10 py-3 rounded-full bg-white border border-[#FBCFE8] text-xs sm:text-sm text-plum-900 placeholder-plum-500/75 shadow-[0_4px_14px_-4px_rgba(244,114,182,0.12)] focus:outline-none focus:border-[#FF6B9E] focus:ring-2 focus:ring-[#FBCFE8] transition-all">
+        <button id="clearSearchBtn" type="button"
+          class="hidden absolute inset-y-0 right-2 my-auto w-7 h-7 rounded-full text-plum-500 hover:text-plum-900 hover:bg-[#FFEBF2] items-center justify-center transition-colors"
+          title="検索ワードをクリア">
+          ✕
+        </button>
+      </div>
+
+      <!-- ピル型タグフィルター（スマホで見やすい折り返し＆スワイプ切替対応） -->
+      <div>
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-xs font-bold text-plum-700 flex items-center gap-1">
+            <span class="text-[#FF6B9E]">♪</span> 気分やジャンルで絞り込み
+          </span>
+          <button id="resetAllFiltersBtn" type="button"
+            class="hidden text-xs font-bold text-[#E84D84] hover:underline">
+            絞り込みをリセット
+          </button>
+        </div>
+
+        <div id="filterContainer" class="flex flex-wrap gap-1.5 sm:gap-2">
+          <!-- JSでパステルピル型タグフィルターを生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 現在の表示件数ステータスバー -->
+    <div class="flex items-center justify-between mb-4 px-1 text-xs font-bold text-plum-700">
+      <p id="statusSummaryText">全 13 曲を表示中</p>
+      <p class="text-[11px] text-plum-500">♡をタップで「気になる」に保存</p>
+    </div>
+
+    <!-- 楽曲カード一覧グリッド -->
+    <section id="songsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+      <!-- JSで楽曲カードを生成 -->
+    </section>
+
+    <!-- 該当曲がない場合のエンプティ表示 -->
+    <div id="emptyState" class="hidden text-center py-14 px-6 rounded-[24px] border-2 border-dashed border-[#FBCFE8] bg-white/80">
+      <div class="text-3xl mb-2" id="emptyStateIcon">🍓</div>
+      <p id="emptyStateTitle" class="text-sm sm:text-base font-bold text-plum-900 mb-1">
+        条件に合う曲が見つかりませんでした
+      </p>
+      <p id="emptyStateSub" class="text-xs text-plum-700 mb-5 leading-relaxed">
+        別のタグを選ぶか、検索ワードをクリアしてみてください♪
+      </p>
+      <button id="emptyResetBtn" type="button"
+        class="px-5 py-2.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#FF6B9E] to-[#F472B6] shadow-sm hover:opacity-95 transition-all">
+        「すべて」の曲を表示する
+      </button>
+    </div>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="border-t border-[#FBCFE8]/80 bg-white/75 py-6 mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-plum-700">
+      <p>各カードのボタンからYouTubeの「踊ってみた」検索結果を開けます ♪</p>
+      <div class="flex items-center gap-4 font-bold">
+        <button id="footerCopyTextBtn" type="button" class="text-[#E84D84] hover:underline">
+          リストをテキストコピー
+        </button>
+        <button id="footerShareUrlBtn" type="button" class="text-[#E84D84] hover:underline">
+          共有用URLをコピー
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 曲の追加・編集モーダル -->
+  <div id="songModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#4A2C3A]/35 backdrop-blur-xs">
+    <div class="bg-white rounded-[28px] border-2 border-[#FBCFE8] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-card">
+      <!-- モーダルヘッダー -->
+      <div class="px-5 sm:px-6 py-4 bg-[#FFF5F8] border-b border-[#FBCFE8] flex items-center justify-between shrink-0">
+        <h2 id="modalTitle" class="text-base sm:text-lg font-extrabold text-plum-900 flex items-center gap-1.5">
+          <span class="text-[#FF6B9E]">♪</span>
+          <span>曲を追加・編集</span>
+        </h2>
+        <button id="closeModalBtn" type="button"
+          class="w-8 h-8 rounded-full flex items-center justify-center text-plum-700 hover:bg-[#FFEBF2] transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- モーダルフォーム本体 -->
+      <form id="songForm" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="songIdInput">
+
+        <div>
+          <label for="titleInput" class="block text-xs font-bold text-plum-900 mb-1">
+            曲名 <span class="text-[#FF6B9E]">*</span>
+          </label>
+          <input type="text" id="titleInput" required placeholder="例：スイートマジック"
+            class="w-full px-4 py-2.5 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] text-sm text-plum-900 focus:bg-white focus:outline-none focus:border-[#FF6B9E] focus:ring-2 focus:ring-[#FBCFE8] transition">
+        </div>
+
+        <div>
+          <label for="artistInput" class="block text-xs font-bold text-plum-900 mb-1">
+            アーティスト名 <span class="text-[#FF6B9E]">*</span>
+          </label>
+          <input type="text" id="artistInput" required placeholder="例：Junky feat. ろん"
+            class="w-full px-4 py-2.5 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] text-sm text-plum-900 focus:bg-white focus:outline-none focus:border-[#FF6B9E] focus:ring-2 focus:ring-[#FBCFE8] transition">
+        </div>
+
+        <div>
+          <label for="tagsInput" class="block text-xs font-bold text-plum-900 mb-1">
+            タグ（カンマ「,」またはスラッシュ「/」区切り）
+          </label>
+          <input type="text" id="tagsInput" placeholder="例：可愛い系, テクノポップ, アップテンポ"
+            class="w-full px-4 py-2.5 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] text-sm text-plum-900 focus:bg-white focus:outline-none focus:border-[#FF6B9E] focus:ring-2 focus:ring-[#FBCFE8] transition">
+          <p class="mt-1.5 text-[11px] text-plum-500 font-medium">タップでタグを追加・解除できます：</p>
+          <div id="quickTagChips" class="mt-1.5 flex flex-wrap gap-1.5">
+            <!-- JSで候補タグチップを生成 -->
+          </div>
+        </div>
+
+        <div>
+          <label for="noteInput" class="block text-xs font-bold text-plum-900 mb-1">
+            ひとこと解説メモ
+          </label>
+          <textarea id="noteInput" rows="2" placeholder="曲の雰囲気やおすすめポイントなど♪"
+            class="w-full px-4 py-2.5 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] text-sm text-plum-900 focus:bg-white focus:outline-none focus:border-[#FF6B9E] focus:ring-2 focus:ring-[#FBCFE8] transition resize-none"></textarea>
+        </div>
+
+        <div>
+          <label for="queryInput" class="block text-xs font-bold text-plum-900 mb-1">
+            YouTube検索ワード（空欄なら自動で「曲名 踊ってみた」）
+          </label>
+          <input type="text" id="queryInput" placeholder="例：カラフルメロディ 踊ってみた"
+            class="w-full px-4 py-2.5 rounded-2xl border border-[#FBCFE8] bg-[#FFF9FB] text-sm text-plum-900 focus:bg-white focus:outline-none focus:border-[#FF6B9E] focus:ring-2 focus:ring-[#FBCFE8] transition">
+        </div>
+
+        <div class="pt-3 border-t border-[#FFEBF2] flex items-center justify-end gap-2">
+          <button type="button" id="cancelModalBtn"
+            class="px-4 py-2.5 rounded-full text-xs font-bold text-plum-700 bg-[#FFF5F8] hover:bg-[#FFEBF2] transition-colors">
+            キャンセル
+          </button>
+          <button type="submit"
+            class="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#FF6B9E] to-[#F472B6] shadow-sm hover:opacity-95 transition-all">
+            保存する ♪
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- カスタム確認ダイアログ（alert/confirm不使用） -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#4A2C3A]/35 backdrop-blur-xs">
+    <div class="bg-white rounded-[24px] border-2 border-[#FBCFE8] shadow-xl w-full max-w-sm p-5 sm:p-6 animate-card">
+      <h3 id="confirmTitle" class="text-base font-extrabold text-plum-900 mb-2">確認</h3>
+      <p id="confirmMessage" class="text-xs sm:text-sm text-plum-700 leading-relaxed mb-5"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="confirmCancelBtn"
+          class="px-4 py-2 rounded-full text-xs font-bold text-plum-700 bg-[#FFF5F8] hover:bg-[#FFEBF2] transition-colors">
+          キャンセル
+        </button>
+        <button type="button" id="confirmOkBtn"
+          class="px-5 py-2 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#FF6B9E] to-[#E84D84] shadow-sm hover:opacity-95 transition-all">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200 w-max max-w-[90vw]">
+    <div class="bg-plum-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-full shadow-lg border border-[#F9A8D4]/40 flex items-center gap-2">
+      <span class="text-[#FF85B3] text-sm shrink-0">♥</span>
+      <span id="toastMessage" class="truncate">コピーしました！</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 初期収録の全13曲データ
+    // =========================================================
+    const DEFAULT_SONGS = [
+      {
+        id: "song-1",
+        title: "スイートマジック",
+        artist: "Junky feat. ろん",
+        tags: ["可愛い系", "王道・定番", "アイドル系", "ミドルテンポ"],
+        note: "ルカルカと同じ愛川こずえ振付！カフェのライブでも大定番のキュートな原点。",
+        query: "スイートマジック 踊ってみた"
+      },
+      {
+        id: "song-2",
+        title: "ハッピーシンセサイザ",
+        artist: "EasyPop feat. 巡音ルカ・GUMI",
+        tags: ["可愛い系", "テクノポップ", "王道・定番", "アップテンポ", "ユニット・ペア"],
+        note: "テクノポップ×踊ってみたの絶対的エース！明るく弾けるステップが楽しい王道曲。",
+        query: "ハッピーシンセサイザ 踊ってみた"
+      },
+      {
+        id: "song-3",
+        title: "ワールドイズマイン",
+        artist: "ryo (supercell) feat. 初音ミク",
+        tags: ["可愛い系", "王道・定番", "アイドル系", "ミドルテンポ"],
+        note: "「世界で一番おひめさま」でおなじみ、ボカロ史・アイドル系の象徴ナンバー。",
+        query: "ワールドイズマイン 踊ってみた"
+      },
+      {
+        id: "song-4",
+        title: "カラフル×メロディ",
+        artist: "ちーむMOER (doriko & minato) feat. 初音ミク・鏡音リン",
+        tags: ["可愛い系", "アイドル系", "ユニット・ペア", "アップテンポ", "王道・定番"],
+        note: "2人組ユニットダンスの王道クラシック！息ぴったりのポップで可愛い振付が魅力。",
+        query: "カラフルメロディ 踊ってみた"
+      },
+      {
+        id: "song-5",
+        title: "如月アテンション",
+        artist: "じん (自然の敵P) feat. IA",
+        tags: ["可愛い系", "アイドル系", "爽やか・ポップ", "アップテンポ"],
+        note: "カゲプロの人気アイドルソング！キラキラした疾走感とキュートな振付が映える1曲。",
+        query: "如月アテンション 踊ってみた"
+      },
+      {
+        id: "song-6",
+        title: "気まぐれメルシィ",
+        artist: "八王子P feat. 初音ミク",
+        tags: ["可愛い系", "アイドル系", "王道・定番", "アップテンポ"],
+        note: "王道アイドル系の決定版！キャッチーなサビの振付でライブでも大人気。",
+        query: "気まぐれメルシィ 踊ってみた"
+      },
+      {
+        id: "song-7",
+        title: "ダーリンダンス",
+        artist: "かいりきベア feat. 初音ミク",
+        tags: ["可愛い系", "アイドル系", "小悪魔・キュート", "アップテンポ"],
+        note: "中毒性抜群のリズムとあざと可愛い手振りでSNSでも大流行した人気曲。",
+        query: "ダーリンダンス 踊ってみた"
+      },
+      {
+        id: "song-8",
+        title: "ラブポーション",
+        artist: "踊ってみた人気ナンバー",
+        tags: ["可愛い系", "小悪魔・キュート", "アイドル系", "ミドルテンポ"],
+        note: "甘くてちょっぴり小悪魔チックな雰囲気を楽しめるキュートなナンバー。",
+        query: "ラブポーション 踊ってみた"
+      },
+      {
+        id: "song-9",
+        title: "いーあるふぁんくらぶ",
+        artist: "みきとP feat. GUMI・鏡音リン",
+        tags: ["可愛い系", "王道・定番", "ユニット・ペア", "アップテンポ"],
+        note: "ペア・ユニットでわちゃわちゃ楽しく踊れる代表曲！ノリが良くて盛り上がる定番。",
+        query: "いーあるふぁんくらぶ 踊ってみた"
+      },
+      {
+        id: "song-10",
+        title: "ストロボナイツ",
+        artist: "livetune (kz) feat. 初音ミク",
+        tags: ["テクノポップ", "エモい・名作", "爽やか・ポップ", "ミドルテンポ"],
+        note: "踊ってみた黎明期から愛されるテクノポップの伝説的名作。浮遊感のある音が心地いい。",
+        query: "ストロボナイツ 踊ってみた"
+      },
+      {
+        id: "song-11",
+        title: "Baby Maniacs",
+        artist: "八王子P feat. 初音ミク",
+        tags: ["かっこいい系", "テクノポップ", "ダンス映え", "ミドルテンポ"],
+        note: "エレクトロサウンド×Yumiko振付の名作！ボカロの可愛さと本格ダンスが融合した1曲。",
+        query: "Baby Maniacs 踊ってみた"
+      },
+      {
+        id: "song-12",
+        title: "WAVE",
+        artist: "niki feat. Lily",
+        tags: ["かっこいい系", "ダンス映え", "アップテンポ"],
+        note: "キレのあるステップと体の使い方が最高に映える、ダンス経験者イチオシの名曲。",
+        query: "WAVE 踊ってみた"
+      },
+      {
+        id: "song-13",
+        title: "威風堂々",
+        artist: "梅とら feat. 巡音ルカ・初音ミク・GUMI・IA・鏡音リン",
+        tags: ["かっこいい系", "大人・クール", "ダンス映え", "ミドルテンポ"],
+        note: "大人っぽくクール＆セクシーな振付の代表格。可愛い系とのギャップ見せにも最適。",
+        query: "威風堂々 踊ってみた"
+      }
+    ];
+
+    // 指定された15種類の基本ピル型フィルター順序
+    const BASE_FILTER_TABS = [
+      "すべて",
+      "♡ 気になる",
+      "可愛い系",
+      "かっこいい系",
+      "テクノポップ",
+      "アイドル系",
+      "王道・定番",
+      "ダンス映え",
+      "ユニット・ペア",
+      "小悪魔・キュート",
+      "爽やか・ポップ",
+      "大人・クール",
+      "エモい・名作",
+      "アップテンポ",
+      "ミドルテンポ"
+    ];
+
+    // モーダルでワンタップ追加できるプリセットタグ一覧
+    const PRESET_TAGS = BASE_FILTER_TABS.slice(2);
+
+    const STORAGE_KEY_SONGS = "odottemita_pink_songs_v2";
+    const STORAGE_KEY_FAVS = "odottemita_pink_favs_v2";
+
+    // アプリケーションの状態管理
+    let songs = [];
+    let favoriteIds = new Set();
+    let currentFilter = "すべて";
+    let searchKeyword = "";
+    let isEditMode = false;
+    let confirmAction = null;
+
+    // =========================================================
+    // 2. タグごとの優しいパステルカラー定義
+    // =========================================================
+    function getPastelTagStyle(tag) {
+      switch (tag) {
+        case "可愛い系":
+          return "bg-[#FFE4EE] text-[#C83771] border-[#F9B8D0]";
+        case "かっこいい系":
+          return "bg-[#EFE8FF] text-[#663EC2] border-[#D8C7FF]";
+        case "テクノポップ":
+          return "bg-[#E0F7FA] text-[#0E7490] border-[#B2EBF2]";
+        case "アイドル系":
+          return "bg-[#FFE9E2] text-[#C84B31] border-[#FCD2C5]";
+        case "王道・定番":
+          return "bg-[#FFF4D6] text-[#AD6200] border-[#FCE19C]";
+        case "ダンス映え":
+          return "bg-[#E5EEFF] text-[#3656C9] border-[#C4D7FF]";
+        case "ユニット・ペア":
+          return "bg-[#E2F8EC] text-[#1A7F4B] border-[#BCECD1]";
+        case "小悪魔・キュート":
+          return "bg-[#FCE3F3] text-[#A22574] border-[#F6BBE1]";
+        case "爽やか・ポップ":
+          return "bg-[#E1F3FE] text-[#0C6FA6] border-[#BBE3FC]";
+        case "大人・クール":
+          return "bg-[#F3E6FF] text-[#732FC2] border-[#E1C4FF]";
+        case "エモい・名作":
+          return "bg-[#ECE8FF] text-[#53389E] border-[#D2C9FF]";
+        case "アップテンポ":
+          return "bg-[#FFF0F5] text-[#8A4F6A] border-[#F5C6DA]";
+        case "ミドルテンポ":
+          return "bg-[#FBF0F4] text-[#7D5668] border-[#ECCAD8]";
+        default:
+          return "bg-[#FFF5F8] text-[#7A5264] border-[#FBCFE8]";
+      }
+    }
+
+    // =========================================================
+    // 3. データ保存・読み込み・URL共有エンコード処理
+    // =========================================================
+    function encodeStateToHash() {
+      try {
+        const payload = {
+          songs: songs,
+          favs: Array.from(favoriteIds)
+        };
+        return btoa(encodeURIComponent(JSON.stringify(payload)));
+      } catch (err) {
+        console.warn("エンコードに失敗しました:", err);
+        return "";
+      }
+    }
+
+    function decodeStateFromHash(hashStr) {
+      try {
+        const raw = hashStr.replace(/^#share=/, "");
+        const decoded = JSON.parse(decodeURIComponent(atob(raw)));
+        if (decoded && Array.isArray(decoded.songs) && decoded.songs.length > 0) {
+          return decoded;
+        }
+      } catch (err) {
+        console.warn("共有URLからの復元に失敗しました:", err);
+      }
+      return null;
+    }
+
+    function loadAppState() {
+      // 1. 共有URLハッシュ（#share=...）がある場合は最優先で復元
+      if (window.location.hash && window.location.hash.startsWith("#share=")) {
+        const shared = decodeStateFromHash(window.location.hash);
+        if (shared) {
+          songs = shared.songs;
+          favoriteIds = new Set(Array.isArray(shared.favs) ? shared.favs : []);
+          return;
+        }
+      }
+
+      // 2. localStorageから曲リストとお気に入りを復元
+      try {
+        const savedSongs = localStorage.getItem(STORAGE_KEY_SONGS);
+        if (savedSongs) {
+          const parsed = JSON.parse(savedSongs);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            songs = parsed;
+          }
+        }
+        const savedFavs = localStorage.getItem(STORAGE_KEY_FAVS);
+        if (savedFavs) {
+          const parsedFavs = JSON.parse(savedFavs);
+          if (Array.isArray(parsedFavs)) {
+            favoriteIds = new Set(parsedFavs);
+          }
+        }
+      } catch (err) {
+        console.warn("ストレージ読み込みエラー:", err);
+      }
+
+      // 3. 初回アクセス時はデフォルトの全13曲をセット
+      if (!songs || songs.length === 0) {
+        songs = JSON.parse(JSON.stringify(DEFAULT_SONGS));
+      }
+    }
+
+    function persistAppState(syncHash = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY_SONGS, JSON.stringify(songs));
+        localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify(Array.from(favoriteIds)));
+      } catch (err) {
+        console.warn("ストレージ保存エラー:", err);
+      }
+
+      if (syncHash) {
+        const encoded = encodeStateToHash();
+        if (encoded) {
+          history.replaceState(null, "", "#share=" + encoded);
+        }
+      }
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const countBadge = document.getElementById("headerCountBadge");
+      if (countBadge) countBadge.textContent = `♪ ${songs.length}曲`;
+
+      const favBadge = document.getElementById("heroFavCount");
+      if (favBadge) favBadge.textContent = String(favoriteIds.size);
+    }
+
+    // =========================================================
+    // 4. 絞り込み＆検索ロジック
+    // =========================================================
+    function getFilteredSongs() {
+      const kw = searchKeyword.trim().toLowerCase();
+
+      return songs.filter(song => {
+        // タグまたは「♡ 気になる」フィルター判定
+        let matchesTab = true;
+        if (currentFilter === "♡ 気になる") {
+          matchesTab = favoriteIds.has(song.id);
+        } else if (currentFilter !== "すべて") {
+          matchesTab = Array.isArray(song.tags) && song.tags.includes(currentFilter);
+        }
+
+        if (!matchesTab) return false;
+
+        // フリーワード検索判定
+        if (!kw) return true;
+        const targetText = [
+          song.title,
+          song.artist,
+          song.note || "",
+          ...(song.tags || [])
+        ].join(" ").toLowerCase();
+
+        return targetText.includes(kw);
+      });
+    }
+
+    // ユーザーが独自に追加したカスタムタグもフィルター一覧に含める
+    function getAllFilterTabs() {
+      const tabs = [...BASE_FILTER_TABS];
+      songs.forEach(song => {
+        (song.tags || []).forEach(tag => {
+          if (!tabs.includes(tag)) {
+            tabs.push(tag);
+          }
+        });
+      });
+      return tabs;
+    }
+
+    // =========================================================
+    // 5. UIレンダリング（タグピル＆楽曲カード）
+    // =========================================================
+    function renderFilterPills() {
+      const container = document.getElementById("filterContainer");
+      const resetBtn = document.getElementById("resetAllFiltersBtn");
+      container.innerHTML = "";
+
+      const allTabs = getAllFilterTabs();
+
+      // 絞り込み中・検索中のリセットリンク表示制御
+      if (currentFilter !== "すべて" || searchKeyword.trim() !== "") {
+        resetBtn.classList.remove("hidden");
+      } else {
+        resetBtn.classList.add("hidden");
+      }
+
+      allTabs.forEach(tab => {
+        const isActive = currentFilter === tab;
+        let count = 0;
+        if (tab === "すべて") {
+          count = songs.length;
+        } else if (tab === "♡ 気になる") {
+          count = songs.filter(s => favoriteIds.has(s.id)).length;
+        } else {
+          count = songs.filter(s => (s.tags || []).includes(tab)).length;
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+
+        if (isActive) {
+          btn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold text-white bg-gradient-to-r from-[#FF6B9E] to-[#F472B6] shadow-sm transition-all scale-[1.02]";
+        } else if (tab === "♡ 気になる") {
+          btn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#D6457A] bg-[#FFEBF2] border border-[#F9A8D4] hover:bg-[#FFE0EC] transition-all";
+        } else if (tab === "すべて") {
+          btn.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-plum-900 bg-white border border-[#FBCFE8] hover:bg-[#FFEBF2] transition-all";
+        } else {
+          const pastelClass = getPastelTagStyle(tab);
+          btn.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border ${pastelClass} hover:brightness-97 transition-all bg-opacity-85`;
+        }
+
+        const countStyle = isActive
+          ? "bg-white/25 text-white"
+          : "bg-white/80 text-plum-700";
+
+        btn.innerHTML = `
+          <span>${escapeHtml(tab)}</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${countStyle}">${count}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          currentFilter = (currentFilter === tab && tab !== "すべて") ? "すべて" : tab;
+          renderFilterPills();
+          renderSongsGrid();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSongsGrid() {
+      const grid = document.getElementById("songsGrid");
+      const emptyState = document.getElementById("emptyState");
+      const statusText = document.getElementById("statusSummaryText");
+
+      const filtered = getFilteredSongs();
+      grid.innerHTML = "";
+
+      // ステータス表示の更新
+      const filterLabel = currentFilter === "すべて" ? "全曲" : `「${currentFilter}」`;
+      const searchLabel = searchKeyword.trim() ? `（検索: "${searchKeyword.trim()}"）` : "";
+      statusText.textContent = `${filterLabel}${searchLabel}：${filtered.length} 曲を表示中`;
+
+      // 0件のときのエンプティ表示
+      if (filtered.length === 0) {
+        grid.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+
+        const iconEl = document.getElementById("emptyStateIcon");
+        const titleEl = document.getElementById("emptyStateTitle");
+        const subEl = document.getElementById("emptyStateSub");
+
+        if (currentFilter === "♡ 気になる" && !searchKeyword.trim()) {
+          iconEl.textContent = "♡";
+          titleEl.textContent = "まだ「気になる」曲がチェックされていません";
+          subEl.textContent = "カードの右上にある「♡」ボタンをタップすると、ここにまとめて保存できます♪";
+        } else {
+          iconEl.textContent = "🍓";
+          titleEl.textContent = "条件に合う曲が見つかりませんでした";
+          subEl.textContent = "別のタグを選ぶか、検索ワードをリセットしてみてください♪";
+        }
+        return;
+      }
+
+      grid.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+
+      filtered.forEach((song, idx) => {
+        const originalIdx = songs.findIndex(s => s.id === song.id);
+        const numStr = String(originalIdx + 1).padStart(2, "0");
+        const isFav = favoriteIds.has(song.id);
+
+        const searchQuery = (song.query && song.query.trim())
+          ? song.query.trim()
+          : `${song.title} 踊ってみた`;
+        const youtubeUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery)}`;
+
+        const card = document.createElement("article");
+        card.className = "song-card animate-card p-5 sm:p-6 flex flex-col justify-between";
+        card.style.animationDelay = `${Math.min(idx * 25, 250)}ms`;
+
+        const tagsHtml = (song.tags || []).map(tag => {
+          const styleClass = getPastelTagStyle(tag);
+          return `<button type="button" data-card-tag="${escapeHtml(tag)}"
+            class="card-tag-chip inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${styleClass} hover:scale-105 transition-transform">
+            ${escapeHtml(tag)}
+          </button>`;
+        }).join("");
+
+        const editButtonsHtml = isEditMode ? `
+          <div class="flex items-center gap-1 mr-1">
+            <button type="button" data-edit-id="${escapeHtml(song.id)}"
+              class="edit-song-btn w-8 h-8 rounded-full flex items-center justify-center text-plum-700 bg-[#FFF5F8] border border-[#FBCFE8] hover:bg-[#FFEBF2] hover:text-[#D6457A] transition-colors"
+              title="この曲を編集">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+              </svg>
+            </button>
+            <button type="button" data-delete-id="${escapeHtml(song.id)}"
+              class="delete-song-btn w-8 h-8 rounded-full flex items-center justify-center text-plum-700 bg-[#FFF5F8] border border-[#FBCFE8] hover:bg-rose-100 hover:text-rose-600 transition-colors"
+              title="この曲を削除">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+          </div>
+        ` : "";
+
+        card.innerHTML = `
+          <div>
+            <!-- 上段：曲番号・タイトル・アーティスト ＆ お気に入りハートボタン -->
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[#FFEBF2] text-[#D6457A] text-[11px] font-extrabold shrink-0">
+                    No.${numStr}
+                  </span>
+                  <span class="text-xs font-bold text-plum-700 truncate">
+                    ${escapeHtml(song.artist)}
+                  </span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-plum-900 leading-snug break-words">
+                  ${escapeHtml(song.title)}
+                </h2>
+              </div>
+
+              <!-- 編集ボタン ＆ ♡気になるボタン -->
+              <div class="flex items-center shrink-0">
+                ${editButtonsHtml}
+                <button type="button" data-fav-id="${escapeHtml(song.id)}"
+                  aria-label="気になるリストに切り替え"
+                  class="fav-toggle-btn w-10 h-10 rounded-full flex items-center justify-center border transition-all ${
+                    isFav
+                      ? 'bg-[#FFE4EE] border-[#FF6B9E] text-[#FF4785] shadow-xs'
+                      : 'bg-[#FFF9FB] border-[#FBCFE8] text-[#C9A8B8] hover:text-[#FF6B9E] hover:border-[#F472B6]'
+                  }">
+                  <span class="text-lg leading-none select-none">${isFav ? '♥' : '♡'}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 中段：パステルタグ一覧 -->
+            <div class="flex flex-wrap gap-1.5 mb-3.5">
+              ${tagsHtml}
+            </div>
+
+            <!-- ひとこと解説メモ -->
+            <div class="bg-[#FFF9FB] border border-[#FFEBF2] rounded-2xl px-3.5 py-2.5 mb-4">
+              <p class="text-xs sm:text-sm text-plum-700 font-medium leading-relaxed">
+                ${escapeHtml(song.note || "")}
+              </p>
+            </div>
+          </div>
+
+          <!-- 下段：YouTubeワンタップ検索ボタン -->
+          <div>
+            <a href="${youtubeUrl}" target="_blank" rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-[#FF6B9E] to-[#F472B6] hover:from-[#F75990] hover:to-[#EC5CA7] shadow-[0_4px_14px_-2px_rgba(255,107,158,0.45)] hover:shadow-[0_6px_18px_-2px_rgba(255,107,158,0.6)] active:scale-[0.99] transition-all">
+              <span>▶ YouTubeで『踊ってみた』を見る</span>
+              <svg class="w-3.5 h-3.5 opacity-90 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+            </a>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      // カード内のお気に入りハートクリックイベント
+      grid.querySelectorAll(".fav-toggle-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const songId = btn.getAttribute("data-fav-id");
+          toggleFavorite(songId, btn);
+        });
+      });
+
+      // カード内のタグチップクリックで絞り込み連動
+      grid.querySelectorAll(".card-tag-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const clickedTag = chip.getAttribute("data-card-tag");
+          currentFilter = (currentFilter === clickedTag) ? "すべて" : clickedTag;
+          renderFilterPills();
+          renderSongsGrid();
+        });
+      });
+
+      // 編集・削除ボタンイベント
+      grid.querySelectorAll(".edit-song-btn").forEach(btn => {
+        btn.addEventListener("click", () => openSongModal(btn.getAttribute("data-edit-id")));
+      });
+      grid.querySelectorAll(".delete-song-btn").forEach(btn => {
+        btn.addEventListener("click", () => confirmDeleteSong(btn.getAttribute("data-delete-id")));
+      });
+    }
+
+    // =========================================================
+    // 6. 「♡ 気になる」お気に入りトグル処理
+    // =========================================================
+    function toggleFavorite(songId, btnElement) {
+      const targetSong = songs.find(s => s.id === songId);
+      const isAdding = !favoriteIds.has(songId);
+
+      if (isAdding) {
+        favoriteIds.add(songId);
+      } else {
+        favoriteIds.delete(songId);
+      }
+
+      persistAppState(false);
+
+      // 「♡ 気になる」タブを開いている最中に解除した場合はリストを再描画
+      if (currentFilter === "♡ 気になる") {
+        renderFilterPills();
+        renderSongsGrid();
+      } else {
+        // それ以外のタブではボタンの見た目とカウントをアニメーション付きで即時更新
+        if (btnElement) {
+          btnElement.classList.remove("heart-pop");
+          void btnElement.offsetWidth; // リフローでアニメーション再発火
+          btnElement.classList.add("heart-pop");
+          btnElement.innerHTML = `<span class="text-lg leading-none select-none">${isAdding ? '♥' : '♡'}</span>`;
+          btnElement.className = `fav-toggle-btn heart-pop w-10 h-10 rounded-full flex items-center justify-center border transition-all ${
+            isAdding
+              ? 'bg-[#FFE4EE] border-[#FF6B9E] text-[#FF4785] shadow-xs'
+              : 'bg-[#FFF9FB] border-[#FBCFE8] text-[#C9A8B8] hover:text-[#FF6B9E] hover:border-[#F472B6]'
+          }`;
+        }
+        renderFilterPills();
+      }
+
+      if (targetSong) {
+        showToast(isAdding ? `「${targetSong.title}」を気になるリストに追加しました ♥` : `「${targetSong.title}」のチェックを外しました`);
+      }
+    }
+
+    // =========================================================
+    // 7. クリップボードコピー ＆ 共有用URL発行
+    // =========================================================
+    function copyTextSafely(text, toastMsg) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.top = "-9999px";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(textarea);
+
+      if (ok) {
+        showToast(toastMsg);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg));
+      }
+    }
+
+    function handleCopyFormattedText() {
+      const targetList = getFilteredSongs();
+      const listToCopy = targetList.length > 0 ? targetList : songs;
+      const headerLabel = currentFilter === "すべて"
+        ? "♪ 踊ってみた おすすめセレクション ♪"
+        : `♪ 踊ってみた おすすめセレクション（${currentFilter}）♪`;
+
+      const lines = [headerLabel, ""];
+      listToCopy.forEach((song, idx) => {
+        const favMark = favoriteIds.has(song.id) ? " ♥" : "";
+        const tagsStr = (song.tags && song.tags.length) ? ` [${song.tags.join(" / ")}]` : "";
+        lines.push(`${idx + 1}. ${song.title}${favMark} - ${song.artist}${tagsStr}`);
+        if (song.note) {
+          lines.push(`   Memo: ${song.note}`);
+        }
+      });
+
+      copyTextSafely(lines.join("\n"), `${listToCopy.length}曲のリストをテキストでコピーしました ♪`);
+    }
+
+    function handleCopyShareUrl() {
+      const encoded = encodeStateToHash();
+      const baseUrl = window.location.href.split("#")[0];
+      const shareUrl = encoded ? `${baseUrl}#share=${encoded}` : baseUrl;
+      if (encoded) {
+        history.replaceState(null, "", `#share=${encoded}`);
+      }
+      copyTextSafely(shareUrl, "お気に入り・編集内容入りの共有用URLをコピーしました ♪");
+    }
+
+    // =========================================================
+    // 8. 曲の追加・編集・削除モーダル制御
+    // =========================================================
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const toolbar = document.getElementById("editToolbar");
+      const label = document.getElementById("editBtnLabel");
+      const icon = document.getElementById("editBtnIcon");
+      const btn = document.getElementById("toggleEditModeBtn");
+
+      if (isEditMode) {
+        toolbar.classList.remove("hidden");
+        icon.textContent = "✓";
+        icon.className = "text-white font-extrabold";
+        label.textContent = "編集を完了";
+        btn.className = "inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#FF6B9E] to-[#F472B6] shadow-sm transition-all";
+      } else {
+        toolbar.classList.add("hidden");
+        icon.textContent = "＋";
+        icon.className = "text-[#FF6B9E] font-extrabold";
+        label.textContent = "曲を編集・追加";
+        btn.className = "inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-plum-700 bg-white border border-[#FBCFE8] hover:bg-[#FFEBF2] hover:border-[#F472B6] transition-all shadow-xs";
+      }
+      renderSongsGrid();
+    }
+
+    function renderModalPresetTags() {
+      const container = document.getElementById("quickTagChips");
+      const tagsInput = document.getElementById("tagsInput");
+
+      const currentTags = tagsInput.value
+        .split(/[,、\/]/)
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      container.innerHTML = PRESET_TAGS.map(tag => {
+        const selected = currentTags.includes(tag);
+        const cls = selected
+          ? "bg-[#FF6B9E] text-white border-[#FF6B9E]"
+          : "bg-[#FFF5F8] text-plum-700 border-[#FBCFE8] hover:bg-[#FFEBF2]";
+        return `
+          <button type="button" data-preset-tag="${escapeHtml(tag)}"
+            class="modal-preset-chip px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${cls}">
+            ${selected ? '✓ ' : '+ '}${escapeHtml(tag)}
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".modal-preset-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const targetTag = chip.getAttribute("data-preset-tag");
+          let list = tagsInput.value
+            .split(/[,、\/]/)
+            .map(t => t.trim())
+            .filter(Boolean);
+
+          if (list.includes(targetTag)) {
+            list = list.filter(t => t !== targetTag);
+          } else {
+            list.push(targetTag);
+          }
+          tagsInput.value = list.join(", ");
+          renderModalPresetTags();
+        });
+      });
+    }
+
+    function openSongModal(songId = null) {
+      const modal = document.getElementById("songModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const idInput = document.getElementById("songIdInput");
+      const titleInput = document.getElementById("titleInput");
+      const artistInput = document.getElementById("artistInput");
+      const tagsInput = document.getElementById("tagsInput");
+      const noteInput = document.getElementById("noteInput");
+      const queryInput = document.getElementById("queryInput");
+
+      if (songId) {
+        const song = songs.find(s => s.id === songId);
+        if (!song) return;
+        modalTitle.innerHTML = `<span class="text-[#FF6B9E]">♪</span><span>曲データを編集</span>`;
+        idInput.value = song.id;
+        titleInput.value = song.title;
+        artistInput.value = song.artist;
+        tagsInput.value = (song.tags || []).join(", ");
+        noteInput.value = song.note || "";
+        queryInput.value = song.query || "";
+      } else {
+        modalTitle.innerHTML = `<span class="text-[#FF6B9E]">＋</span><span>新しい曲を追加</span>`;
+        idInput.value = "";
+        titleInput.value = "";
+        artistInput.value = "";
+        tagsInput.value = "";
+        noteInput.value = "";
+        queryInput.value = "";
+      }
+
+      renderModalPresetTags();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      titleInput.focus();
+    }
+
+    function closeSongModal() {
+      const modal = document.getElementById("songModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function handleSaveSongForm(e) {
+      e.preventDefault();
+      const id = document.getElementById("songIdInput").value;
+      const title = document.getElementById("titleInput").value.trim();
+      const artist = document.getElementById("artistInput").value.trim();
+      const tagsRaw = document.getElementById("tagsInput").value;
+      const note = document.getElementById("noteInput").value.trim();
+      const customQuery = document.getElementById("queryInput").value.trim();
+
+      if (!title || !artist) return;
+
+      const tags = tagsRaw
+        .split(/[,、\/]/)
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      const finalQuery = customQuery || `${title} 踊ってみた`;
+
+      if (id) {
+        const idx = songs.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          songs[idx] = { ...songs[idx], title, artist, tags, note, query: finalQuery };
+        }
+        showToast(`「${title}」を更新しました ♪`);
+      } else {
+        songs.push({
+          id: "song-" + Date.now(),
+          title,
+          artist,
+          tags,
+          note,
+          query: finalQuery
+        });
+        showToast(`「${title}」を追加しました ♪`);
+      }
+
+      persistAppState(false);
+      closeSongModal();
+      renderFilterPills();
+      renderSongsGrid();
+    }
+
+    function confirmDeleteSong(songId) {
+      const target = songs.find(s => s.id === songId);
+      if (!target) return;
+
+      openConfirmDialog(
+        "曲を削除しますか？",
+        `「${target.title}」をセレクションから削除します。`,
+        () => {
+          songs = songs.filter(s => s.id !== songId);
+          favoriteIds.delete(songId);
+          persistAppState(false);
+          renderFilterPills();
+          renderSongsGrid();
+          showToast(`「${target.title}」を削除しました`);
+        }
+      );
+    }
+
+    function confirmResetSongs() {
+      openConfirmDialog(
+        "初期の13曲に戻しますか？",
+        "追加・編集した曲データをリセットして、最初の13曲に戻します（気になる♥チェックもリセットされます）。",
+        () => {
+          songs = JSON.parse(JSON.stringify(DEFAULT_SONGS));
+          favoriteIds.clear();
+          localStorage.removeItem(STORAGE_KEY_SONGS);
+          localStorage.removeItem(STORAGE_KEY_FAVS);
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          currentFilter = "すべて";
+          searchKeyword = "";
+          document.getElementById("searchInput").value = "";
+          document.getElementById("clearSearchBtn").classList.add("hidden");
+          updateBadges();
+          renderFilterPills();
+          renderSongsGrid();
+          showToast("初期の13曲にリセットしました ♪");
+        }
+      );
+    }
+
+    // =========================================================
+    // 9. 汎用確認ダイアログ・トースト・エスケープ関数
+    // =========================================================
+    function openConfirmDialog(title, message, onOk) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      confirmAction = onOk;
+      const modal = document.getElementById("confirmModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfirmDialog() {
+      const modal = document.getElementById("confirmModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      confirmAction = null;
+    }
+
+    let toastTimeoutId = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMessage").textContent = message;
+      toast.classList.remove("opacity-0", "translate-y-3");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-3");
+      }, 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // =========================================================
+    // 10. 初期化・イベントバインディング
+    // =========================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      loadAppState();
+      updateBadges();
+      renderFilterPills();
+      renderSongsGrid();
+
+      // 検索バーのリアルタイム絞り込み
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+      searchInput.addEventListener("input", () => {
+        searchKeyword = searchInput.value;
+        if (searchKeyword.length > 0) {
+          clearSearchBtn.classList.remove("hidden");
+          clearSearchBtn.classList.add("flex");
+        } else {
+          clearSearchBtn.classList.add("hidden");
+          clearSearchBtn.classList.remove("flex");
+        }
+        renderFilterPills();
+        renderSongsGrid();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        searchKeyword = "";
+        clearSearchBtn.classList.add("hidden");
+        clearSearchBtn.classList.remove("flex");
+        renderFilterPills();
+        renderSongsGrid();
+        searchInput.focus();
+      });
+
+      // ヒーロー内の「気になるチェック」ボタンで「♡ 気になる」タブへワンタップ切替
+      document.getElementById("quickFavJumpBtn").addEventListener("click", () => {
+        currentFilter = currentFilter === "♡ 気になる" ? "すべて" : "♡ 気になる";
+        renderFilterPills();
+        renderSongsGrid();
+      });
+
+      // フィルター全解除ボタン
+      const resetFiltersHandler = () => {
+        currentFilter = "すべて";
+        searchKeyword = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        clearSearchBtn.classList.remove("flex");
+        renderFilterPills();
+        renderSongsGrid();
+      };
+      document.getElementById("resetAllFiltersBtn").addEventListener("click", resetFiltersHandler);
+      document.getElementById("emptyResetBtn").addEventListener("click", resetFiltersHandler);
+
+      // コピー＆共有URLボタン
+      document.getElementById("copyTextBtn").addEventListener("click", handleCopyFormattedText);
+      document.getElementById("footerCopyTextBtn").addEventListener("click", handleCopyFormattedText);
+      document.getElementById("shareUrlBtn").addEventListener("click", handleCopyShareUrl);
+      document.getElementById("footerShareUrlBtn").addEventListener("click", handleCopyShareUrl);
+
+      // 編集モード・曲追加・初期化
+      document.getElementById("toggleEditModeBtn").addEventListener("click", toggleEditMode);
+      document.getElementById("addNewSongBtn").addEventListener("click", () => openSongModal(null));
+      document.getElementById("resetDefaultBtn").addEventListener("click", confirmResetSongs);
+
+      // モーダル操作
+      document.getElementById("tagsInput").addEventListener("input", renderModalPresetTags);
+      document.getElementById("closeModalBtn").addEventListener("click", closeSongModal);
+      document.getElementById("cancelModalBtn").addEventListener("click", closeSongModal);
+      document.getElementById("songForm").addEventListener("submit", handleSaveSongForm);
+      document.getElementById("songModal").addEventListener("click", (e) => {
+        if (e.target.id === "songModal") closeSongModal();
+      });
+
+      // 確認モーダル操作
+      document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirmDialog);
+      document.getElementById("confirmOkBtn").addEventListener("click", () => {
+        if (typeof confirmAction === "function") confirmAction();
+        closeConfirmDialog();
+      });
+      document.getElementById("confirmModal").addEventListener("click", (e) => {
+        if (e.target.id === "confirmModal") closeConfirmDialog();
+      });
+    });
+  </script>
+</body>
+</html>
